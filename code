@@ -1,0 +1,55 @@
+import tkinter as tk
+from tkinter import *
+import requests
+from tkinter import messagebox
+
+
+def get_weather(city):
+    # If the program is not working its possible that the api_key has expired.
+    api_key = "--> Insert API here <--"
+    base_url = "http://api.weatherbit.io/v2.0/forecast/daily"
+    params = {
+        'city': city,
+        "key": api_key,
+    }
+    try:
+        response = requests.get(base_url, params=params)
+        data = response.json()
+        return data
+    except requests.exceptions.RequestException as e:
+        messagebox.showerror("Error", f"Failed to retrieve weather data: {e}")
+        return None
+
+
+def weather_add_to_window():
+    city = user_city_input.get()
+    if city == "":
+        messagebox.showwarning("Warning", "Enter city name")
+        return
+    data = get_weather(city)
+    print(data)
+
+    if data:
+        output_data.set(f"Weather in {city}, {data['country_code']}\n"
+                        f"Date: {data['data'][0]['datetime']}\n"
+                        f"Min Temperature: {data['data'][0]['min_temp']}°C\n"
+                        f"Max Temperature: {data['data'][0]['max_temp']}°C\n"
+                        f"Apparent Min Temperature: {data['data'][0]['app_max_temp']}°C\n"
+                        f"Apparent Max Temperature: {data['data'][0]['app_min_temp']}°C\n"
+                        )
+
+
+window = tk.Tk()
+window.geometry("200x300")
+window.title("Weather today :)")
+label = Label(window, text="Enter city")
+label.pack(pady=10)
+
+user_city_input = tk.Entry(window, width=15)
+user_city_input.pack(pady=10)
+
+button = tk.Button(window, text="Check weather", width=20, command=weather_add_to_window).pack(pady=10)
+output_data = tk.StringVar()
+output_label = tk.Label(window, textvariable=output_data)
+output_label.pack(pady=10)
+window.mainloop()
